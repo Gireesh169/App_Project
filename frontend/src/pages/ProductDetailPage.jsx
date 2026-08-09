@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Store, ShieldCheck, Tag, EyeOff, CheckCircle2, ArrowLeft, MessageSquare, AlertCircle } from 'lucide-react';
+import { ShieldCheck, MessageSquare, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
 import api from '../services/api';
 import ImageGallery from '../components/ImageGallery';
 import WhatsAppButton from '../components/WhatsAppButton';
@@ -15,44 +15,44 @@ const ProductDetailPage = () => {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        setError('');
         const res = await api.get(`/public/products/${id}`);
         if (res.success && res.data) {
           setProduct(res.data);
         } else {
-          setError('Product details could not be retrieved.');
+          setError('Product not found.');
         }
       } catch (err) {
-        console.error('Error fetching product detail:', err);
+        console.error('Failed to fetch product details:', err);
         setError(err.message || 'Product not found.');
       } finally {
         setLoading(false);
       }
     };
 
-    if (id) fetchProduct();
+    if (id) {
+      fetchProduct();
+    }
   }, [id]);
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-slate-500 font-medium text-sm">Loading product details...</p>
+      <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4 bg-white rounded-3xl border border-slate-200 shadow-sm my-12">
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h2 className="text-xl font-bold text-slate-900">{error || 'Product Not Found'}</h2>
-        <p className="text-slate-500 text-sm">The product you are looking for may have been removed or does not exist.</p>
+        <h2 className="text-2xl font-bold text-slate-900">{error || 'Product Not Found'}</h2>
+        <p className="text-slate-500 text-sm">The product you are looking for might have been removed or is unavailable.</p>
         <Link
           to="/products"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white font-semibold text-sm rounded-xl"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white font-semibold text-sm rounded-xl shadow"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Catalog
+          <ArrowLeft className="w-4 h-4" /> Return to Catalog
         </Link>
       </div>
     );
@@ -84,7 +84,7 @@ const ProductDetailPage = () => {
       {/* Main Product Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 bg-white p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm">
         
-        {/* Left Column: Image Gallery (5 cols) */}
+        {/* Left Column: Image Gallery (6 cols) */}
         <div className="lg:col-span-6">
           <ImageGallery images={images} productName={name} />
         </div>
@@ -98,35 +98,32 @@ const ProductDetailPage = () => {
               {category && (
                 <Link
                   to={`/products?categoryId=${category.id}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full hover:bg-slate-200 transition-colors"
+                  className="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full hover:bg-slate-200"
                 >
-                  <Tag className="w-3.5 h-3.5 text-emerald-600" />
                   {category.name}
                 </Link>
               )}
 
-              <span className={`text-xs font-bold px-3 py-1 rounded-full ${
+              <span className={`px-3 py-1 text-xs font-bold rounded-full ${
                 availability ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
               }`}>
-                {availability ? 'In Stock & Available' : 'Currently Unavailable'}
+                {availability ? '● In Stock' : '● Out of Stock'}
               </span>
             </div>
 
             {/* Title */}
-            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
               {name}
             </h1>
 
             {/* Price Box */}
-            <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center justify-between">
+            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Price</span>
-                {showPrice && price !== null && price !== undefined ? (
-                  <span className="text-3xl font-black text-slate-900 tracking-tight">
-                    ${Number(price).toFixed(2)}
-                  </span>
+                <span className="text-xs uppercase font-bold text-slate-400 block mb-0.5">Price</span>
+                {showPrice && price !== undefined && price !== null ? (
+                  <span className="text-2xl font-extrabold text-slate-900">${Number(price).toFixed(2)}</span>
                 ) : (
-                  <div className="flex items-center gap-2 text-amber-800">
+                  <div className="flex items-center gap-1.5 text-amber-800">
                     <EyeOff className="w-5 h-5 text-amber-600" />
                     <span className="text-lg font-bold">Contact Seller for Pricing</span>
                   </div>
@@ -185,6 +182,27 @@ const ProductDetailPage = () => {
 
         </div>
 
+      </div>
+
+      {/* Mobile Sticky Bottom Floating Action Bar */}
+      <div className="fixed bottom-12 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3.5 lg:hidden shadow-xl flex items-center justify-between gap-3">
+        <div>
+          <span className="text-[10px] uppercase font-bold text-slate-400 block leading-none">Price</span>
+          {showPrice && price !== undefined && price !== null ? (
+            <span className="text-base font-extrabold text-slate-900">${Number(price).toFixed(2)}</span>
+          ) : (
+            <span className="text-xs font-bold text-amber-700">Contact Seller</span>
+          )}
+        </div>
+        <WhatsAppButton
+          whatsappNumber={owner?.whatsappNumber}
+          productName={name}
+          productId={id}
+          storeName={owner?.storeName}
+          showPrice={showPrice}
+          price={price}
+          className="flex-1 py-2.5 text-xs font-bold"
+        />
       </div>
 
     </div>

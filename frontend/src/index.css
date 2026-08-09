@@ -5,28 +5,89 @@
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
   
+  html {
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #f8fafc;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  /* Ensure inputs are touch-friendly on iOS without zooming */
+  input, select, textarea, button {
+    font-size: 16px !important;
+  }
+
+  @media (min-width: 640px) {
+    input, select, textarea, button {
+      font-size: 14px !important;
+    }
   }
 }
 
-.whatsapp-bg {
-  background-color: #25D366;
-}
-
-.whatsapp-bg:hover {
-  background-color: #1ebc57;
-}
-
-.whatsapp-text {
-  color: #25D366;
-}
-
+/* Mobile Friendly Glassmorphism & Header */
 .glass-header {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Hide scrollbar for mobile categories horizontal slider */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Touch-optimized Action Buttons */
+.mobile-touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Mobile Sticky Bottom Floating Action Bar */
+.mobile-bottom-bar {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Custom Scrollbar for Desktop */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Mobile Tap Animations */
+.active-tap:active {
+  transform: scale(0.97);
+  transition: transform 0.1s ease;
+}
+
+/* Responsive Image Containers */
+.img-aspect-mobile {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 640px) {
+  .img-aspect-mobile {
+    aspect-ratio: 1 / 1;
+  }
 }

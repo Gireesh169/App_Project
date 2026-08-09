@@ -25,7 +25,7 @@ const PublicLayout = () => {
   return (
     <div className="min-h-screen flex flex-col justify-between bg-slate-50">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 pb-16 lg:pb-0">
         <Outlet />
       </main>
       <Footer />

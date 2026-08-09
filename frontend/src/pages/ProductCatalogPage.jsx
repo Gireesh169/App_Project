@@ -20,7 +20,7 @@ const ProductCatalogPage = () => {
   const [availability, setAvailability] = useState(searchParams.get('availability') || '');
   const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'newest');
   const [sortOrder, setSortOrder] = useState(searchParams.get('sortOrder') || 'desc');
-  const [page, setPage] = useState(0);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Sync state from searchParams
   useEffect(() => {
@@ -130,8 +130,23 @@ const ProductCatalogPage = () => {
       {/* Main Grid + Filter Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         
+        {/* Mobile Filter Toggle Button */}
+        <div className="lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
+            className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl flex items-center justify-between border border-slate-200 active-tap"
+          >
+            <span className="flex items-center gap-2">
+              <Filter className="w-4 h-4 text-emerald-600" />
+              {mobileFilterOpen ? 'Hide Filters' : 'Filter Products'}
+            </span>
+            <SlidersHorizontal className="w-4 h-4 text-slate-500" />
+          </button>
+        </div>
+
         {/* Sidebar Filters */}
-        <div className="lg:col-span-1 space-y-6 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+        <div className={`lg:col-span-1 space-y-6 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm h-fit ${mobileFilterOpen ? 'block' : 'hidden lg:block'}`}>
           <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
               <Filter className="w-4 h-4 text-emerald-600" /> Filter Catalog

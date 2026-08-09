@@ -1,0 +1,194 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { Store, ShieldCheck, Tag, EyeOff, CheckCircle2, ArrowLeft, MessageSquare, AlertCircle } from 'lucide-react';
+import api from '../services/api';
+import ImageGallery from '../components/ImageGallery';
+import WhatsAppButton from '../components/WhatsAppButton';
+
+const ProductDetailPage = () => {
+  const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        const res = await api.get(`/public/products/${id}`);
+        if (res.success && res.data) {
+          setProduct(res.data);
+        } else {
+          setError('Product details could not be retrieved.');
+        }
+      } catch (err) {
+        console.error('Error fetching product detail:', err);
+        setError(err.message || 'Product not found.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) fetchProduct();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16 text-center space-y-4">
+        <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-slate-500 font-medium text-sm">Loading product details...</p>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4 bg-white rounded-3xl border border-slate-200 shadow-sm my-12">
+        <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
+        <h2 className="text-xl font-bold text-slate-900">{error || 'Product Not Found'}</h2>
+        <p className="text-slate-500 text-sm">The product you are looking for may have been removed or does not exist.</p>
+        <Link
+          to="/products"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white font-semibold text-sm rounded-xl"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Catalog
+        </Link>
+      </div>
+    );
+  }
+
+  const {
+    name,
+    description,
+    price,
+    showPrice,
+    availability,
+    category,
+    owner,
+    images
+  } = product;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      
+      {/* Breadcrumb Navigation */}
+      <nav className="flex items-center gap-2 text-xs font-medium text-slate-500">
+        <Link to="/" className="hover:text-slate-900">Home</Link>
+        <span>/</span>
+        <Link to="/products" className="hover:text-slate-900">Products</Link>
+        <span>/</span>
+        <span className="text-slate-900 truncate max-w-xs">{name}</span>
+      </nav>
+
+      {/* Main Product Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 bg-white p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-sm">
+        
+        {/* Left Column: Image Gallery (5 cols) */}
+        <div className="lg:col-span-6">
+          <ImageGallery images={images} productName={name} />
+        </div>
+
+        {/* Right Column: Product Info & Owner Details (6 cols) */}
+        <div className="lg:col-span-6 space-y-6 flex flex-col justify-between">
+          <div className="space-y-4">
+            
+            {/* Category & Stock Status */}
+            <div className="flex items-center justify-between">
+              {category && (
+                <Link
+                  to={`/products?categoryId=${category.id}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full hover:bg-slate-200 transition-colors"
+                >
+                  <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                  {category.name}
+                </Link>
+              )}
+
+              <span className={`text-xs font-bold px-3 py-1 rounded-full ${
+                availability ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+              }`}>
+                {availability ? 'In Stock & Available' : 'Currently Unavailable'}
+              </span>
+            </div>
+
+            {/* Title */}
+            <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
+              {name}
+            </h1>
+
+            {/* Price Box */}
+            <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl flex items-center justify-between">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Price</span>
+                {showPrice && price !== null && price !== undefined ? (
+                  <span className="text-3xl font-black text-slate-900 tracking-tight">
+                    ${Number(price).toFixed(2)}
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-2 text-amber-800">
+                    <EyeOff className="w-5 h-5 text-amber-600" />
+                    <span className="text-lg font-bold">Contact Seller for Pricing</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Direct WhatsApp Action Button */}
+              <WhatsAppButton
+                whatsappNumber={owner?.whatsappNumber}
+                productName={name}
+                productId={id}
+                storeName={owner?.storeName}
+                showPrice={showPrice}
+                price={price}
+                className="px-5 py-3 text-sm"
+              />
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2 pt-2">
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Product Description</h3>
+              <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-line">
+                {description || 'No detailed description provided by seller.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Store Owner Identity Card */}
+          <div className="border-t border-slate-100 pt-6 mt-6">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Merchant Information</h3>
+            <div className="p-4 bg-slate-900 text-white rounded-2xl flex items-center justify-between gap-4 shadow-md">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={owner?.profileImage || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'}
+                  alt={owner?.storeName}
+                  className="w-12 h-12 rounded-xl object-cover border border-slate-700"
+                />
+                <div>
+                  <h4 className="font-bold text-base text-white flex items-center gap-1.5">
+                    {owner?.storeName}
+                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" title="Verified Owner" />
+                  </h4>
+                  <p className="text-xs text-slate-400">Store Owner: {owner?.name}</p>
+                </div>
+              </div>
+
+              <div className="text-right">
+                <span className="text-[11px] text-slate-400 block font-medium">WhatsApp Number</span>
+                <span className="text-xs font-bold text-emerald-400 flex items-center gap-1 justify-end">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  {owner?.whatsappNumber}
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+};
+
+export default ProductDetailPage;
